@@ -1,0 +1,72 @@
+{
+  "size": [
+    1080,
+    1350
+  ],
+  "fps": 30,
+  "duration_s": 60.0,
+  "frames": 1800,
+  "pore_sigma_vox": 0.7,
+  "pore_opacity": 0.18,
+  "pore_color": "#7FA3C0",
+  "activity_color": "#2E9E5B",
+  "activity_opacity_transfer": {
+    "kind": "square-root (display choice, same for both soils and every frame)",
+    "formula": "opacity = 0.85 * sqrt(a / A_max); opacity = 0 for a < 0.005 * A_max; a clipped at A_max",
+    "floor_frac_of_Amax": 0.005,
+    "opacity_max": 0.85,
+    "single_colour": "#2E9E5B",
+    "A_max": 39.32015528613976,
+    "previous": "linear, floor 0.03*A_max, 0.85 at A_max (QA round 1)"
+  },
+  "pore_opacity_structure": 0.18,
+  "pore_opacity_simulation": 0.08,
+  "pore_opacity_fade_s": [
+    16.5,
+    17.5
+  ],
+  "zoom_lighting": {
+    "ambient": 0.75,
+    "diffuse": 0.3,
+    "specular": 0.0
+  },
+  "legend_chip_alphas_over_white": [
+    0.12,
+    0.3,
+    0.5,
+    0.7,
+    0.95
+  ],
+  "volume_unit_distance_vox": 12.0,
+  "parallel_scale_mm": 1.33,
+  "orbit_s": [
+    4.0,
+    53.0
+  ],
+  "azimuth_deg": [
+    45.0,
+    135.0
+  ],
+  "elevation_deg": 25.0,
+  "sim_s": [
+    17.0,
+    53.0
+  ],
+  "sim_days": 15.0,
+  "viewports": {
+    "S": [
+      20,
+      130,
+      520,
+      590
+    ],
+    "V": [
+      540,
+      130,
+      520,
+      590
+    ]
+  },
+  "pyvista": "0.49.3",
+  "vtk": "9.7.2"
+}

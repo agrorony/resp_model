@@ -1,0 +1,39 @@
+{
+  "threshold_opacity": 0.05,
+  "A_max": 39.32015528613976,
+  "steps_per_day": 52.0,
+  "soils": {
+    "Sand": {
+      "day_2.4": {
+        "total_activity": 1848427.633388672,
+        "before_linear_floor0.03": 0.046974796332608586,
+        "before_linear_floor0.03_habitat_voxel_share_below": 0.803309791093599,
+        "after_sqrt_floor0.005": 0.008199237339694538,
+        "after_sqrt_floor0.005_habitat_voxel_share_below": 0.5887681213292691
+      },
+      "day_7.7": {
+        "total_activity": 1119379.6895033033,
+        "before_linear_floor0.03": 0.050034467786682524,
+        "before_linear_floor0.03_habitat_voxel_share_below": 0.683975912571556,
+        "after_sqrt_floor0.005": 0.00653148107729724,
+        "after_sqrt_floor0.005_habitat_voxel_share_below": 0.5443074864322355
+      }
+    },
+    "Vertisol": {
+      "day_2.4": {
+        "total_activity": 499424.1456025392,
+        "before_linear_floor0.03": 0.23713199022094686,
+        "before_linear_floor0.03_habitat_voxel_share_below": 0.6140851320084942,
+        "after_sqrt_floor0.005": 0.00022254708777718634,
+        "after_sqrt_floor0.005_habitat_voxel_share_below": 0.004983994168172166
+      },
+      "day_7.7": {
+        "total_activity": 813424.6520563737,
+        "before_linear_floor0.03": 0.11857362099894012,
+        "before_linear_floor0.03_habitat_voxel_share_below": 0.5643323507971221,
+        "after_sqrt_floor0.005": 2.759754514683736e-05,
+        "after_sqrt_floor0.005_habitat_voxel_share_below": 0.0010617730024404931
+      }
+    }
+  }
+}

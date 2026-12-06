@@ -1,0 +1,27 @@
+{
+  "note": "Copied (not moved) read-only from E:; found by an unlimited-depth search under E:/PROJECTS/Yael_Mishael/Rony. Job configs were found, so no fallback to rfix JSON was needed.",
+  "files": [
+    {
+      "copied_to": "results/stage23/structures/SB_c1.npz",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/structures/SB_c1.npz",
+      "sha256": "31d89035a8314b0f22a08408889fd3dacb69f95da8ca90ee8dfebabab99518bf"
+    },
+    {
+      "copied_to": "results/stage23/structures/VA_c0.npz",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/structures/VA_c0.npz",
+      "sha256": "26c7cf18e94765f4df9537b102120165a46e52f7ea0c6d98e26db2c422bcf6e4"
+    },
+    {
+      "copied_to": "results/stage23/job_configs/A-SB_c1-chem_eq-stage22_solid_lt-T3000.json",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/job_configs/A-SB_c1-chem_eq-stage22_solid_lt-T3000.json",
+      "sha256": "be74b4ca20d17d3c72c86a663ed15de00922ff852484ba4d954a4a9e6b693035"
+    },
+    {
+      "copied_to": "results/stage23/job_configs/A-VA_c0-chem_eq-not_applicable-T3000.json",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/job_configs/A-VA_c0-chem_eq-not_applicable-T3000.json",
+      "sha256": "80a872e0ba23f72e6e0b040df547b1240b3752e0b84658e44f06347f80683bec"
+    }
+  ],
+  "work_clone": "C:/Users/rony.schwartz/resp_model_video (E: Yael_Mishael tree is over quota, nothing written there)",
+  "cuda_note": "CuPy NVRTC loaded from CUDA 12.6 toolkit via CUDA_PATH for the run (not in default PATH)"
+}
