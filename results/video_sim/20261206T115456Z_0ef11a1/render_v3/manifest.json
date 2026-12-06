@@ -1,0 +1,53 @@
+{
+  "run_id": "20261206T115456Z_0ef11a1",
+  "version": "v3",
+  "v1_v2_untouched": true,
+  "A_c_max": 60984.28860564347,
+  "pore_opacity": 0.35,
+  "clusters_file": "clusters.json",
+  "n_clusters": {
+    "Sand": 137,
+    "Vertisol": 194
+  },
+  "video": {
+    "file": "soil_respiration_sim_v3.mp4",
+    "sha256": "4b4ba31c7c14b1d0a5fabefa5d9af1787fa89a7af669d2d9f5fd5452eb676195",
+    "bytes": 23631937,
+    "size": [
+      1080,
+      1350
+    ],
+    "fps": 30,
+    "frames": 1800,
+    "seconds": 60.0,
+    "codec": "H.264 yuv420p crf18 veryfast faststart, no audio"
+  },
+  "preview": {
+    "file": "soil_respiration_sim_v3_preview_540x676.mp4",
+    "sha256": "f14d89cd209961684b68c70a99d14995e92f9ebecf84f04c7706044beeb15a73",
+    "size": [
+      540,
+      676
+    ]
+  },
+  "thumbnail": {
+    "file": "thumbnail_t22.76s.png",
+    "t_s": 22.76,
+    "sha256": "4e10bbfea6edff573cb5f7c0de8d0ebb0155ed440533199ef4199cfc72e1466c"
+  },
+  "render_params_file": "qa/render_params.json",
+  "render_seconds": 291.7266421318054,
+  "work_clone_path": "C:\\Users\\rony.schwartz\\resp_model_video",
+  "software": {
+    "python": "3.12.7",
+    "platform": "Windows-2019Server-10.0.17763-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "matplotlib": "3.9.2",
+    "pillow": "10.4.0",
+    "pyvista": "0.49.3",
+    "vtk": "9.7.2",
+    "cupy": "13.6.0",
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+  }
+}

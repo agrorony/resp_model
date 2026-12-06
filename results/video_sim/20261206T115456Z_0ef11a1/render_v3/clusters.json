@@ -1,12 +1,12 @@
 {
-  "A_c_max": 71749.10062585426,
+  "A_c_max": 60984.28860564347,
   "A_c_max_details": {
-    "A_c_max": 71749.10062585426,
+    "A_c_max": 60984.28860564347,
     "percentile": 99.5,
-    "n_nonzero_values": 169477,
-    "max_cluster_value": 162303.125,
+    "n_nonzero_values": 258511,
+    "max_cluster_value": 161717.671875,
     "method": "streamed histogram over all stored steps (0..780) of both soils; cluster activity = sum of the cluster's voxel activities (poster units); nonzero values only",
-    "seconds": 7.275408744812012
+    "seconds": 7.792485952377319
   },
   "soils": {
     "Sand": {
@@ -15,30 +15,39 @@
       "extra_markers_for_markerless_components": 40,
       "n_watershed_regions": 168,
       "n_regions_merged_by_face": 0,
-      "n_small_pieces_reassigned_by_distance": 50,
-      "n_clusters": 118,
-      "median_cluster_size_vox": 1603.0,
-      "mean_cluster_size_vox": 2849.7881355932204,
-      "min_cluster_size_vox": 202,
-      "max_cluster_size_vox": 40300,
-      "size_percentiles_5_25_50_75_95": [
-        298.75,
-        730.75,
-        1603.0,
-        2871.75,
-        8695.699999999997
-      ],
-      "moved": {
-        "n_pieces": 50,
-        "n_moved_voxels": 1187,
-        "share_of_habitat_voxels": 0.0035298490818526504,
-        "max_piece_gap_vox": 19.849433241279208,
-        "max_piece_gap_um": 298.42346559705874,
-        "max_voxel_distance_vox": 25.019992006393608,
-        "max_voxel_distance_um": 376.1594919612678,
+      "n_clusters": 137,
+      "n_regular_clusters": 118,
+      "n_isolated_pore_groups": 19,
+      "isolated_ball_radius_vox": 4,
+      "median_cluster_size_vox": 1322.0,
+      "median_regular_cluster_size_vox": 1588.5,
+      "median_isolated_group_size_vox": 20.0,
+      "min_regular_cluster_size_vox": 202,
+      "max_cluster_size_vox": 40258,
+      "isolated_group_voxels": 706,
+      "isolated_share_of_habitat_voxels": 0.002099472158203851,
+      "small_pieces": {
+        "n_small_pieces": 50,
+        "n_pieces_joined": 27,
+        "n_pieces_isolated": 23,
+        "n_joined_voxels": 481,
+        "joined_share_of_habitat_voxels": 0.0014303769236487993,
+        "max_joined_gap_vox": 4.0,
+        "max_joined_gap_um": 60.137428,
+        "max_joined_voxel_distance_vox": 8.12403840463596,
+        "max_joined_voxel_distance_um": 122.13969365700748,
+        "n_groups_from_isolated_pieces": 19,
         "distance_definition": "gap = closest approach (min over the piece's voxels) to any large-cluster voxel; max_voxel_distance = farthest voxel of the piece from any large-cluster voxel"
       },
-      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; every remaining piece < 200 voxels (incl. isolated components) joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels). Nothing is dropped."
+      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; a remaining piece < 200 voxels joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels) only if its closest approach is <= 4 voxels; the other small pieces are grouped by dilating their mask with a ball of radius 4 voxels and labelling connected components; each group is a cluster of any size. Nothing is dropped. Sphere position = habitat centroid of the cluster, snapped to the nearest habitat voxel of the cluster.",
+      "display_displacement": {
+        "definition": "farthest habitat voxel of a cluster from its sphere position",
+        "max_um": 597.036256157228,
+        "max_vox": 39.71145930332956,
+        "max_regular_clusters_um": 597.036256157228,
+        "max_isolated_groups_um": 252.02174748098463,
+        "median_um": 215.78361713325341
+      }
     },
     "Vertisol": {
       "n_habitat_voxels": 126204,
@@ -46,46 +55,69 @@
       "extra_markers_for_markerless_components": 208,
       "n_watershed_regions": 374,
       "n_regions_merged_by_face": 10,
-      "n_small_pieces_reassigned_by_distance": 265,
-      "n_clusters": 99,
-      "median_cluster_size_vox": 732.0,
-      "mean_cluster_size_vox": 1274.7878787878788,
-      "min_cluster_size_vox": 204,
-      "max_cluster_size_vox": 24731,
-      "size_percentiles_5_25_50_75_95": [
-        244.3,
-        455.0,
-        732.0,
-        1172.0,
-        3390.2999999999997
-      ],
-      "moved": {
-        "n_pieces": 265,
-        "n_moved_voxels": 8576,
-        "share_of_habitat_voxels": 0.06795347215619156,
-        "max_piece_gap_vox": 19.44222209522358,
-        "max_piece_gap_um": 291.63622831944593,
-        "max_voxel_distance_vox": 20.904544960366874,
-        "max_voxel_distance_um": 313.57128918270223,
+      "n_clusters": 194,
+      "n_regular_clusters": 99,
+      "n_isolated_pore_groups": 95,
+      "isolated_ball_radius_vox": 4,
+      "median_cluster_size_vox": 224.0,
+      "median_regular_cluster_size_vox": 688.0,
+      "median_isolated_group_size_vox": 15.0,
+      "min_regular_cluster_size_vox": 204,
+      "max_cluster_size_vox": 24556,
+      "isolated_group_voxels": 5017,
+      "isolated_share_of_habitat_voxels": 0.03975309815853697,
+      "small_pieces": {
+        "n_small_pieces": 265,
+        "n_pieces_joined": 90,
+        "n_pieces_isolated": 175,
+        "n_joined_voxels": 3559,
+        "joined_share_of_habitat_voxels": 0.02820037399765459,
+        "max_joined_gap_vox": 4.0,
+        "max_joined_gap_um": 60.000596,
+        "max_joined_voxel_distance_vox": 14.45683229480096,
+        "max_joined_voxel_distance_um": 216.85463849002633,
+        "n_groups_from_isolated_pieces": 95,
         "distance_definition": "gap = closest approach (min over the piece's voxels) to any large-cluster voxel; max_voxel_distance = farthest voxel of the piece from any large-cluster voxel"
       },
-      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; every remaining piece < 200 voxels (incl. isolated components) joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels). Nothing is dropped."
+      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; a remaining piece < 200 voxels joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels) only if its closest approach is <= 4 voxels; the other small pieces are grouped by dilating their mask with a ball of radius 4 voxels and labelling connected components; each group is a cluster of any size. Nothing is dropped. Sphere position = habitat centroid of the cluster, snapped to the nearest habitat voxel of the cluster.",
+      "display_displacement": {
+        "definition": "farthest habitat voxel of a cluster from its sphere position",
+        "max_um": 503.1202925493824,
+        "max_vox": 33.54101966249684,
+        "max_regular_clusters_um": 503.1202925493824,
+        "max_isolated_groups_um": 301.8721755296295,
+        "median_um": 142.30390824569116
+      }
     }
   },
   "checks": {
     "Sand": {
-      "max_rel_cluster_sum_vs_plotted_curve": 0.00024321916125643475,
+      "max_rel_cluster_sum_vs_plotted_curve": 0.0002430203564633271,
       "pass": true,
-      "max_step_share_of_activity_in_moved_pieces": 0.00968825946011015,
-      "step_of_that_max": 43,
-      "mean_share_over_steps": 0.0077292360449007355
+      "isolated_groups_share_of_activity": {
+        "max_over_steps": 0.0042273523988857874,
+        "step_of_max": 0,
+        "mean_over_steps": 0.0016683582091284964
+      },
+      "joined_pieces_share_of_activity": {
+        "max_over_steps": 0.008043126037876562,
+        "step_of_max": 61,
+        "mean_over_steps": 0.00606087783577224
+      }
     },
     "Vertisol": {
-      "max_rel_cluster_sum_vs_plotted_curve": 1.2060839617616913e-05,
+      "max_rel_cluster_sum_vs_plotted_curve": 1.1979412649812295e-05,
       "pass": true,
-      "max_step_share_of_activity_in_moved_pieces": 0.2235583097231502,
-      "step_of_that_max": 780,
-      "mean_share_over_steps": 0.1906034043675724
+      "isolated_groups_share_of_activity": {
+        "max_over_steps": 0.1380443618136165,
+        "step_of_max": 780,
+        "mean_over_steps": 0.11531621279635788
+      },
+      "joined_pieces_share_of_activity": {
+        "max_over_steps": 0.08551394790953368,
+        "step_of_max": 780,
+        "mean_over_steps": 0.07528719157121452
+      }
     }
   }
 }

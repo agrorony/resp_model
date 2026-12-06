@@ -23,23 +23,26 @@ import sim_video_render as V1
 from sim_video_render import C, VP, W, H, FPS, DUR, N_FRAMES, font, hex_rgb, clip01, pv, vtk
 
 PORE_OPACITY_V3 = 0.35            # chosen from the comparison sheet (0.25, 0.35, 0.45 at days 2.4 and 7.7)
-PORE_COLOUR = C["pore"]
-AMBIENT, DIFFUSE, SPECULAR = 0.35, 0.7, 0.0
-SPHERE_COLOUR = C["act"]
-SPHERE_LIGHT = {"ambient": 0.3, "diffuse": 0.7, "specular": 0.2}
+PORE_COLOUR = "#A9BBCB"            # variant D of the contrast comparison
+AMBIENT, DIFFUSE, SPECULAR = 0.6, 0.4, 0.0
+SPHERE_COLOUR = "#D81B7A"
+SPHERE_LIGHT = {"ambient": 0.55, "diffuse": 0.5, "specular": 0.3}
 SPHERE_OPACITY = 0.9
 SPHERE_R_VOX = 6.0
 MIN_PEAK_DIST = 8
 MIN_CLUSTER_VOX = 200
+JOIN_GAP_VOX = 4.0      # a small piece joins the nearest large cluster only if its closest approach is <= this
+ISO_BALL_R = 4          # remaining small pieces are grouped by dilating their mask with a ball of this radius
 HIDE_FRAC, FULL_FRAC = 0.01, 0.03
 CLUSTER_PERCENTILE = 99.5
 LEGEND_TITLE = "Microbial activity hotspots (size = activity)"
 
 
 # --------------------------------------------------------------------------- clusters (structure only)
-def build_clusters(phase, idx, vox_um):
+def build_clusters(phase, idx, vox_um, ball_r=ISO_BALL_R):
     """Watershed of the habitat voxels (K > 0, = pore) on -EDT(pore), markers at EDT maxima >= MIN_PEAK_DIST apart.
-    Returns labels (n_habitat,) 0..n_clusters-1 aligned with idx, a report dict and a bool mask (aligned with idx) of voxels in reassigned pieces. Uses no activity."""
+    Returns labels (n_habitat,) 0..n_clusters-1 aligned with idx, a report dict, bool masks (aligned with idx) of voxels in pieces joined to a large
+    cluster and in isolated-pore groups, and a bool per cluster (isolated group). Uses no activity."""
     from skimage.feature import peak_local_max
     from skimage.segmentation import watershed
     n = phase.shape[0]
@@ -63,25 +66,32 @@ def build_clusters(phase, idx, vox_um):
     lab = watershed(-edt, markers, mask=pore, connectivity=1)
     n_ws = int(lab.max())
     lab, n_merged_small, left_small = merge_small(lab)
-    lab, moved, mv = reassign_small(lab, pore, vox_um)
+    lab, joined, iso, mv = reassign_small(lab, pore, vox_um, ball_r)
     flat = lab.ravel()[idx]
     uniq, inv = np.unique(flat, return_inverse=True)
     assert uniq[0] > 0 and (flat > 0).all()
     sizes = np.bincount(inv)
-    assert sizes.min() >= MIN_CLUSTER_VOX
+    iso_h = iso.ravel()[idx]
+    cl_iso = np.zeros(len(uniq), dtype=bool)
+    cl_iso[inv[iso_h]] = True
+    assert not (cl_iso & (np.bincount(inv, weights=~iso_h, minlength=len(uniq)) > 0)).any()
+    assert sizes[~cl_iso].min() >= MIN_CLUSTER_VOX
     rep = {"n_habitat_voxels": int(len(idx)), "n_markers": int(len(pk)), "extra_markers_for_markerless_components": extra,
-           "n_watershed_regions": n_ws, "n_regions_merged_by_face": n_merged_small, "n_small_pieces_reassigned_by_distance": mv["n_pieces"],
-           "n_clusters": int(len(uniq)),
-           "median_cluster_size_vox": float(np.median(sizes)), "mean_cluster_size_vox": float(sizes.mean()),
-           "min_cluster_size_vox": int(sizes.min()), "max_cluster_size_vox": int(sizes.max()),
-           "size_percentiles_5_25_50_75_95": [float(x) for x in np.percentile(sizes, [5, 25, 50, 75, 95])],
-           "moved": mv,
+           "n_watershed_regions": n_ws, "n_regions_merged_by_face": n_merged_small,
+           "n_clusters": int(len(uniq)), "n_regular_clusters": int((~cl_iso).sum()), "n_isolated_pore_groups": int(cl_iso.sum()),
+           "isolated_ball_radius_vox": ball_r,
+           "median_cluster_size_vox": float(np.median(sizes)), "median_regular_cluster_size_vox": float(np.median(sizes[~cl_iso])),
+           "median_isolated_group_size_vox": float(np.median(sizes[cl_iso])) if cl_iso.any() else 0.0,
+           "min_regular_cluster_size_vox": int(sizes[~cl_iso].min()), "max_cluster_size_vox": int(sizes.max()),
+           "isolated_group_voxels": int(iso.sum()), "isolated_share_of_habitat_voxels": float(iso.sum() / len(idx)),
+           "small_pieces": mv,
            "rule": f"watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance={MIN_PEAK_DIST}); "
-                   f"regions < {MIN_CLUSTER_VOX} voxels merged (smallest first) into the face-neighbour sharing the most faces; every remaining piece "
-                   f"< {MIN_CLUSTER_VOX} voxels (incl. isolated components) joins the nearest large cluster (EDT with return_indices, most common "
-                   f"nearest label among its voxels). Nothing is dropped."}
-    moved_h = moved.ravel()[idx]
-    return inv.astype(np.int32), rep, moved_h
+                   f"regions < {MIN_CLUSTER_VOX} voxels merged (smallest first) into the face-neighbour sharing the most faces; a remaining piece "
+                   f"< {MIN_CLUSTER_VOX} voxels joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels) "
+                   f"only if its closest approach is <= {JOIN_GAP_VOX:g} voxels; the other small pieces are grouped by dilating their mask with a ball of "
+                   f"radius {ball_r} voxels and labelling connected components; each group is a cluster of any size. Nothing is dropped. "
+                   f"Sphere position = habitat centroid of the cluster, snapped to the nearest habitat voxel of the cluster."}
+    return inv.astype(np.int32), rep, joined.ravel()[idx], iso_h, cl_iso
 
 
 def merge_small(lab):
@@ -132,8 +142,10 @@ def merge_small(lab):
     return lab, merged, left
 
 
-def reassign_small(lab, pore, vox_um):
-    """Every region < MIN_CLUSTER_VOX joins the nearest large cluster (Euclidean, voxel units). Returns lab, moved mask (grid), stats."""
+def reassign_small(lab, pore, vox_um, ball_r):
+    """Pieces < MIN_CLUSTER_VOX: closest approach <= JOIN_GAP_VOX -> nearest large cluster; the others are grouped (ball dilation).
+    Returns lab, joined mask (grid), isolated-group mask (grid), stats."""
+    from skimage.morphology import ball
     sizes = np.bincount(lab.ravel())
     small = np.nonzero((sizes > 0) & (sizes < MIN_CLUSTER_VOX))[0]
     small = small[small > 0]
@@ -141,37 +153,52 @@ def reassign_small(lab, pore, vox_um):
     assert large_mask.any()
     dist, ind = ndi.distance_transform_edt(~large_mask, return_indices=True)
     near = np.where(large_mask, lab, lab[tuple(ind)])
-    moved = np.zeros(lab.shape, dtype=bool)
+    joined = np.zeros(lab.shape, dtype=bool)
+    iso = np.zeros(lab.shape, dtype=bool)
     new = lab.copy()
-    gaps, maxd = [], []
+    gaps, maxd, n_join = [], [], 0
     for r in small:
         m = lab == r
-        labs, cnt = np.unique(near[m], return_counts=True)
-        tgt = labs[np.argmax(cnt)]
-        new[m] = tgt
-        moved |= m
-        gaps.append(float(dist[m].min()))       # closest approach of the piece to any large cluster
-        maxd.append(float(dist[m].max()))       # farthest voxel of the piece from any large cluster
-    stats = {"n_pieces": int(len(small)), "n_moved_voxels": int(moved.sum()), "share_of_habitat_voxels": float(moved.sum() / pore.sum()),
-             "max_piece_gap_vox": float(max(gaps)) if gaps else 0.0, "max_piece_gap_um": float(max(gaps) * vox_um) if gaps else 0.0,
-             "max_voxel_distance_vox": float(max(maxd)) if maxd else 0.0, "max_voxel_distance_um": float(max(maxd) * vox_um) if maxd else 0.0,
+        gap = float(dist[m].min())
+        if gap <= JOIN_GAP_VOX:
+            labs, cnt = np.unique(near[m], return_counts=True)
+            new[m] = labs[np.argmax(cnt)]
+            joined |= m
+            n_join += 1
+            gaps.append(gap)
+            maxd.append(float(dist[m].max()))
+        else:
+            iso |= m
+    if iso.any():
+        comp, ng = ndi.label(ndi.binary_dilation(iso, structure=ball(ball_r)))
+        assert (comp[iso] > 0).all()
+        new[iso] = int(lab.max()) + comp[iso]
+        n_groups = len(np.unique(comp[iso]))
+    else:
+        n_groups = 0
+    stats = {"n_small_pieces": int(len(small)), "n_pieces_joined": n_join, "n_pieces_isolated": int(len(small)) - n_join,
+             "n_joined_voxels": int(joined.sum()), "joined_share_of_habitat_voxels": float(joined.sum() / pore.sum()),
+             "max_joined_gap_vox": float(max(gaps)) if gaps else 0.0, "max_joined_gap_um": float(max(gaps) * vox_um) if gaps else 0.0,
+             "max_joined_voxel_distance_vox": float(max(maxd)) if maxd else 0.0, "max_joined_voxel_distance_um": float(max(maxd) * vox_um) if maxd else 0.0,
+             "n_groups_from_isolated_pieces": n_groups,
              "distance_definition": "gap = closest approach (min over the piece's voxels) to any large-cluster voxel; "
                                     "max_voxel_distance = farthest voxel of the piece from any large-cluster voxel"}
-    return new, moved, stats
+    return new, joined, iso, stats
 
 
 class Clusters:
     """Per-soil cluster structure: label per habitat voxel, sum matrix, glyph positions."""
 
-    def __init__(self, run, soil, st):
+    def __init__(self, run, soil, st, ball_r=ISO_BALL_R):
         arr, idx, side = run.snap[soil]
         grid = tuple(side["grid"])
-        self.labels, self.report, self.moved = build_clusters(st.phase, idx, st.vox_um)
+        self.labels, self.report, self.joined, self.iso, self.cluster_iso = build_clusters(st.phase, idx, st.vox_um, ball_r)
         self.n = int(self.labels.max()) + 1
         self.sum_mat = csr_matrix((np.ones(len(idx), dtype=np.float32), (self.labels, np.arange(len(idx)))), shape=(self.n, len(idx)))
         coords = np.stack(np.unravel_index(idx, grid), axis=1).astype(np.float64)
         cen = np.zeros((self.n, 3))
         snapped = np.zeros((self.n, 3))
+        disp = np.zeros(self.n)
         order = np.argsort(self.labels, kind="stable")
         bounds = np.searchsorted(self.labels[order], np.arange(self.n + 1))
         for c in range(self.n):
@@ -179,7 +206,16 @@ class Clusters:
             cc = coords[mem]
             cen[c] = cc.mean(0)
             snapped[c] = cc[np.argmin(((cc - cen[c]) ** 2).sum(1))]
+            disp[c] = np.sqrt(((cc - snapped[c]) ** 2).sum(1).max())
         self.centroid_vox, self.pos_vox = cen, snapped
+        self.disp_vox = disp
+        ci = self.cluster_iso
+        self.report["display_displacement"] = {
+            "definition": "farthest habitat voxel of a cluster from its sphere position",
+            "max_um": float(disp.max() * st.vox_um), "max_vox": float(disp.max()),
+            "max_regular_clusters_um": float(disp[~ci].max() * st.vox_um),
+            "max_isolated_groups_um": float(disp[ci].max() * st.vox_um) if ci.any() else 0.0,
+            "median_um": float(np.median(disp) * st.vox_um)}
 
     def sums(self, vec):
         return self.sum_mat @ vec
@@ -198,14 +234,19 @@ def cluster_checks(run, clusters):
             tot[t0:t0 + 40] = (cl.sum_mat @ blk).astype(np.float64).sum(0)
         curve = run.curves[soil]
         rel = float(np.max(np.abs(tot / ncell - curve) / np.maximum(np.abs(curve), 1e-12)))
-        mv = cl.moved
+        mv, jn = cl.iso, cl.joined
         share = np.empty(arr.shape[0])
+        sj = np.empty(arr.shape[0])
         for t0 in range(0, arr.shape[0], 40):
             blk = arr[t0:t0 + 40].astype(np.float64)
-            share[t0:t0 + 40] = blk[:, mv].sum(1) / np.maximum(blk.sum(1), 1e-300)
+            tot_ = np.maximum(blk.sum(1), 1e-300)
+            share[t0:t0 + 40] = blk[:, mv].sum(1) / tot_
+            sj[t0:t0 + 40] = blk[:, jn].sum(1) / tot_
         out[name] = {"max_rel_cluster_sum_vs_plotted_curve": rel, "pass": rel <= 1e-3,
-                     "max_step_share_of_activity_in_moved_pieces": float(share[np.isfinite(share)].max()),
-                     "step_of_that_max": int(np.nanargmax(share)), "mean_share_over_steps": float(np.nanmean(share))}
+                     "isolated_groups_share_of_activity": {"max_over_steps": float(np.nanmax(share)), "step_of_max": int(np.nanargmax(share)),
+                                                           "mean_over_steps": float(np.nanmean(share))},
+                     "joined_pieces_share_of_activity": {"max_over_steps": float(np.nanmax(sj)), "step_of_max": int(np.nanargmax(sj)),
+                                                         "mean_over_steps": float(np.nanmean(sj))}}
     return out
 
 
@@ -257,7 +298,7 @@ class CubeSceneV3(V1.CubeScene):
         self.n = st.n
         self.vox = st.vox_um / 1000.0
         n = self.n
-        self.clusters = Clusters(run, soil, st)
+        self.clusters = Clusters(run, soil, st, ISO_BALL_R)
         pore = (st.phase == P.PORE).astype(np.float32)
         smooth = gaussian_filter(pore, V1.PORE_SIGMA)
         self.pl = pv.Plotter(off_screen=True, window_size=(VP[soil][2], VP[soil][3]))
@@ -555,13 +596,16 @@ def full(run, rr):
 
 
 def main():
+    global ISO_BALL_R
     ap = argparse.ArgumentParser()
     ap.add_argument("--clusters", action="store_true")
+    ap.add_argument("--ball-r", type=int, default=4)
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--contrast", action="store_true")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--full", action="store_true")
     args = ap.parse_args()
+    ISO_BALL_R = args.ball_r
     run = V1.Run()
     out = run.base / "render_v3"
     out.mkdir(exist_ok=True)
@@ -570,7 +614,7 @@ def main():
         for soil in "SV":
             cfg = json.loads((S23.JOB_CONFIGS / f"{run.keys[soil]}.json").read_text())
             st = S23._load_structure(cfg["structure_id"], np)
-            cl[soil] = Clusters(run, soil, st)
+            cl[soil] = Clusters(run, soil, st, ISO_BALL_R)
             print(soil, json.dumps(cl[soil].report, indent=1))
         print(cluster_checks(run, cl))
     if args.compare:
