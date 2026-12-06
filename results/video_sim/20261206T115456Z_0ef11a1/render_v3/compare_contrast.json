@@ -1,0 +1,85 @@
+{
+  "pore_opacity": 0.35,
+  "variants": {
+    "A": {
+      "sph": "#22C55E",
+      "sl": {
+        "ambient": 0.55,
+        "diffuse": 0.5,
+        "specular": 0.3
+      },
+      "pc": "#7FA3C0",
+      "pl": [
+        0.35,
+        0.7,
+        0.0
+      ],
+      "pore_chip_rgb": [
+        166,
+        181,
+        194
+      ],
+      "n_pixels": 235520
+    },
+    "B": {
+      "sph": "#22C55E",
+      "sl": {
+        "ambient": 0.55,
+        "diffuse": 0.5,
+        "specular": 0.3
+      },
+      "pc": "#A9BBCB",
+      "pl": [
+        0.6,
+        0.4,
+        0.0
+      ],
+      "pore_chip_rgb": [
+        191,
+        199,
+        206
+      ],
+      "n_pixels": 235520
+    },
+    "C": {
+      "sph": "#D81B7A",
+      "sl": {
+        "ambient": 0.55,
+        "diffuse": 0.5,
+        "specular": 0.3
+      },
+      "pc": "#7FA3C0",
+      "pl": [
+        0.35,
+        0.7,
+        0.0
+      ],
+      "pore_chip_rgb": [
+        166,
+        181,
+        194
+      ],
+      "n_pixels": 235520
+    },
+    "D": {
+      "sph": "#D81B7A",
+      "sl": {
+        "ambient": 0.55,
+        "diffuse": 0.5,
+        "specular": 0.3
+      },
+      "pc": "#A9BBCB",
+      "pl": [
+        0.6,
+        0.4,
+        0.0
+      ],
+      "pore_chip_rgb": [
+        191,
+        199,
+        206
+      ],
+      "n_pixels": 235520
+    }
+  }
+}

@@ -23,7 +23,9 @@ import sim_video_render as V1
 from sim_video_render import C, VP, W, H, FPS, DUR, N_FRAMES, font, hex_rgb, clip01, pv, vtk
 
 PORE_OPACITY_V3 = 0.35            # chosen from the comparison sheet (0.25, 0.35, 0.45 at days 2.4 and 7.7)
+PORE_COLOUR = C["pore"]
 AMBIENT, DIFFUSE, SPECULAR = 0.35, 0.7, 0.0
+SPHERE_COLOUR = C["act"]
 SPHERE_LIGHT = {"ambient": 0.3, "diffuse": 0.7, "specular": 0.2}
 SPHERE_OPACITY = 0.9
 SPHERE_R_VOX = 6.0
@@ -264,14 +266,14 @@ class CubeSceneV3(V1.CubeScene):
         g = pv.ImageData(dimensions=(n, n, n), spacing=(self.vox,) * 3, origin=(0, 0, 0))
         g.point_data["pore"] = smooth.ravel(order="F")
         surf = g.contour([0.5], scalars="pore")
-        self.pore_actor = self.pl.add_mesh(surf, color=C["pore"], opacity=PORE_OPACITY_V3, lighting=True, ambient=AMBIENT,
+        self.pore_actor = self.pl.add_mesh(surf, color=PORE_COLOUR, opacity=PORE_OPACITY_V3, lighting=True, ambient=AMBIENT,
                                            diffuse=DIFFUSE, specular=SPECULAR, smooth_shading=True, show_scalar_bar=False)
         self.pore_tris = int(surf.n_cells)
         self._sphere_geom = pv.Sphere(radius=1.0, theta_resolution=24, phi_resolution=24)
         self.sphere_actor = None
         lo, hi = -0.5 * self.vox, (n - 0.5) * self.vox
         box = pv.Box(bounds=(lo, hi, lo, hi, lo, hi)).extract_all_edges()
-        self.pl.add_mesh(box, color=C["outline"], line_width=1.5, lighting=False)
+        self.deco = [self.pl.add_mesh(box, color=C["outline"], line_width=1.5, lighting=False)]
         self.lo, self.hi, self.edge = lo, hi, hi - lo
         self.center = np.array([(lo + hi) / 2] * 3)
         self.scale_pts = None
@@ -279,12 +281,12 @@ class CubeSceneV3(V1.CubeScene):
             off = 0.06 * self.edge
             y, z = hi + off, lo
             p0, p1 = np.array([lo, y, z]), np.array([hi, y, z])
-            self.pl.add_mesh(pv.Line(p0, p1), color="#222222", line_width=3, lighting=False)
+            self.deco.append(self.pl.add_mesh(pv.Line(p0, p1), color="#222222", line_width=3, lighting=False))
             head = 0.045 * self.edge
             for p, d in ((p0, (1, 0, 0)), (p1, (-1, 0, 0))):
                 cone = pv.Cone(center=p + np.array(d) * head / 2, direction=(-d[0], 0, 0), height=head,
                                radius=head * 0.33, resolution=12)
-                self.pl.add_mesh(cone, color="#222222", lighting=False)
+                self.deco.append(self.pl.add_mesh(cone, color="#222222", lighting=False))
             self.scale_pts = ((p0 + p1) / 2, off)
         self.pl.camera.parallel_projection = True
         self.pl.camera.parallel_scale = ps_mm
@@ -316,7 +318,7 @@ class CubeSceneV3(V1.CubeScene):
         pts = pv.PolyData(self.clusters.pos_vox[keep] * self.vox)
         pts["scale"] = (sphere_radius_vox(a[keep], self.run.A_c_max) * self.vox).astype(np.float32)
         rgba = np.empty((int(keep.sum()), 4), dtype=np.uint8)
-        rgba[:, :3] = hex_rgb(C["act"])
+        rgba[:, :3] = hex_rgb(SPHERE_COLOUR)
         rgba[:, 3] = np.rint(255 * al[keep])
         pts["rgba"] = rgba
         glyph = pts.glyph(scale="scale", orient=False, geom=self._sphere_geom, factor=1.0)
@@ -347,7 +349,7 @@ def sphere_icon(radius_px, scale=4):
     refl = 2 * nd * z - light[2]
     spec = np.clip(refl, 0, 1) ** 50
     shade = np.clip(SPHERE_LIGHT["ambient"] + SPHERE_LIGHT["diffuse"] * nd, 0, 1)
-    base = np.array(hex_rgb(C["act"]), dtype=np.float64)
+    base = np.array(hex_rgb(SPHERE_COLOUR), dtype=np.float64)
     col = np.clip(base * shade[..., None] + 255 * SPHERE_LIGHT["specular"] * spec[..., None], 0, 255)
     col = SPHERE_OPACITY * col + (1 - SPHERE_OPACITY) * 255
     alpha = np.where(inside, 255, 0)[..., None].astype(np.float64)
@@ -378,6 +380,25 @@ class RendererV3(V1.Renderer):
         print("A_c_max", stats["A_c_max"], flush=True)
         return stats["A_c_max"]
 
+    def pore_chip_rgb(self, t=22.76):
+        """Median colour (over white) of the rendered pore-surface pixels in the day-2.4 frame: pore only, no spheres,
+        outline and scale bar hidden, both cubes, every pixel the pore surface covers."""
+        if getattr(self, "_chip", None) is None:
+            for sc in self.cubes.values():
+                for a in sc.deco:
+                    a.SetVisibility(False)
+            layer = self.cube_layer(self.az_of(t), None, 1.0)
+            for sc in self.cubes.values():
+                for a in sc.deco:
+                    a.SetVisibility(True)
+            white = Image.new("RGBA", layer.size, (255, 255, 255, 255))
+            white.alpha_composite(layer)
+            rgb = np.asarray(white.convert("RGB")).reshape(-1, 3)
+            cov = np.asarray(layer)[..., 3].reshape(-1) > 0
+            self._chip = tuple(int(v) for v in np.median(rgb[cov], axis=0))
+            self._chip_n = int(cov.sum())
+        return self._chip
+
     def legend_sim(self, img):
         d = ImageDraw.Draw(img)
         f = font(28)
@@ -386,9 +407,7 @@ class RendererV3(V1.Renderer):
         ref_px = 20.0            # on-screen radius of a full-size sphere (6 voxels) in the cube viewports
         rel = (0.1, 0.4, 1.0)    # small, medium, large: fraction of A_c,max
         icons = [sphere_icon(ref_px * float(np.sqrt(r_))) for r_ in rel]
-        r_, g_, b_ = hex_rgb(C["pore"])
-        op = PORE_OPACITY_V3
-        blend = tuple(int(round(op * c + (1 - op) * 255)) for c in (r_, g_, b_))
+        blend = self.pore_chip_rgb()
         lab = "Pore space (µCT)"
         total = sum(ic.width for ic in icons) + 14 * (len(icons) - 1) + 56 + 30 + 10 + f.getlength(lab)
         x = (W - total) / 2
@@ -407,14 +426,14 @@ def render_params_v3(run):
               "pore_opacity_fade_s", "legend_chip_alphas_over_white", "volume_unit_distance_vox"):
         prm.pop(k, None)
     prm.update({"version": "v3 (fixed lit pore surface + activity hotspot spheres)",
-                "pore_colour": C["pore"], "pore_opacity": PORE_OPACITY_V3, "pore_opacity_note": "one value for both soils and all segments; never coloured by activity",
+                "pore_colour": PORE_COLOUR, "pore_opacity": PORE_OPACITY_V3, "pore_opacity_note": "one value for both soils and all segments; never coloured by activity",
                 "pore_lighting": {"ambient": AMBIENT, "diffuse": DIFFUSE, "specular": SPECULAR, "depth_peeling": True},
-                "spheres": {"colour": C["act"], "opacity": SPHERE_OPACITY, "lighting": SPHERE_LIGHT, "radius_vox_at_A_c_max": SPHERE_R_VOX,
+                "spheres": {"colour": SPHERE_COLOUR, "opacity": SPHERE_OPACITY, "lighting": SPHERE_LIGHT, "radius_vox_at_A_c_max": SPHERE_R_VOX,
                             "radius_rule": "6 voxels * sqrt(min(A_c / A_c_max, 1)); area proportional to activity",
                             "hidden_below_frac": HIDE_FRAC, "full_opacity_from_frac": FULL_FRAC, "A_c_max": run.A_c_max,
                             "position": "cluster habitat centroid snapped to the nearest habitat voxel of that cluster",
                             "shown_in": "simulation segment only (17-53 s and the take-home freeze)"},
-                "legend": {"title": LEGEND_TITLE, "sphere_relative_activity": [0.1, 0.4, 1.0], "pore_chip": "#7FA3C0 blended at the pore opacity over white"}})
+                "legend": {"title": LEGEND_TITLE, "sphere_relative_activity": [0.1, 0.4, 1.0], "pore_chip": "median colour over white of the rendered pore-surface pixels in the day-2.4 frame (pore only, no spheres, outline hidden)"}})
     return prm
 
 
@@ -447,6 +466,43 @@ def compare_sheet(run, opacities=(0.25, 0.35, 0.45)):
         for j, im in enumerate(row):
             sheet.paste(im.resize((cw, ch), Image.LANCZOS), (j * cw, i * (ch + 30) + 30))
     sheet.save(out / "compare_pore_opacity.png")
+
+
+VARIANTS = {
+    "A": dict(sph="#22C55E", sl=dict(ambient=0.55, diffuse=0.5, specular=0.3), pc="#7FA3C0", pl=(0.35, 0.7, 0.0),
+              text="A: spheres #22C55E (amb .55 / dif .5 / spec .3); pore #7FA3C0 as now"),
+    "B": dict(sph="#22C55E", sl=dict(ambient=0.55, diffuse=0.5, specular=0.3), pc="#A9BBCB", pl=(0.6, 0.4, 0.0),
+              text="B: spheres as A; pore #A9BBCB (amb .6 / dif .4)"),
+    "C": dict(sph="#D81B7A", sl=dict(ambient=0.55, diffuse=0.5, specular=0.3), pc="#7FA3C0", pl=(0.35, 0.7, 0.0),
+              text="C: spheres #D81B7A magenta (amb .55 / dif .5 / spec .3); pore as now"),
+    "D": dict(sph="#D81B7A", sl=dict(ambient=0.55, diffuse=0.5, specular=0.3), pc="#A9BBCB", pl=(0.6, 0.4, 0.0),
+              text="D: spheres as C; pore #A9BBCB (amb .6 / dif .4)"),
+}
+
+
+def compare_contrast(run):
+    global SPHERE_COLOUR, SPHERE_LIGHT, PORE_COLOUR, AMBIENT, DIFFUSE, SPECULAR
+    out = run.base / "render_v3"
+    cells, chips = [], {}
+    for k, v in VARIANTS.items():
+        SPHERE_COLOUR, SPHERE_LIGHT, PORE_COLOUR = v["sph"], v["sl"], v["pc"]
+        AMBIENT, DIFFUSE, SPECULAR = v["pl"]
+        rr = RendererV3(run)
+        cells.append([rr.frame(t).crop((0, 125, 1080, 860)) for t in (22.76, 35.48)])
+        chips[k] = {"pore_chip_rgb": list(rr.pore_chip_rgb()), "n_pixels": rr._chip_n}
+        for sc in rr.cubes.values():
+            sc.pl.close()
+    cw, ch = 900, 613
+    hh = 36
+    sheet = Image.new("RGB", (2 * cw, 4 * (ch + hh)), "white")
+    d = ImageDraw.Draw(sheet)
+    for i, (k, row) in enumerate(zip(VARIANTS, cells)):
+        d.text((10, i * (ch + hh) + hh / 2), VARIANTS[k]["text"] + "   (left: day 2.4, right: day 7.7)", font=font(24, True), fill=C["bar"], anchor="lm")
+        for j, im in enumerate(row):
+            sheet.paste(im.resize((cw, ch), Image.LANCZOS), (j * cw, i * (ch + hh) + hh))
+    sheet.save(out / "compare_contrast.png")
+    (out / "compare_contrast.json").write_text(json.dumps({"pore_opacity": PORE_OPACITY_V3, "variants": {k: {kk: vv for kk, vv in v.items() if kk != "text"} | chips[k] for k, v in VARIANTS.items()}}, indent=2))
+    print(json.dumps(chips))
 
 
 def full(run, rr):
@@ -502,6 +558,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--clusters", action="store_true")
     ap.add_argument("--compare", action="store_true")
+    ap.add_argument("--contrast", action="store_true")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--full", action="store_true")
     args = ap.parse_args()
@@ -518,6 +575,8 @@ def main():
         print(cluster_checks(run, cl))
     if args.compare:
         compare_sheet(run)
+    if args.contrast:
+        compare_contrast(run)
     if args.stills or args.full:
         rr = RendererV3(run)
         cluster_outputs(run, rr)
