@@ -1,0 +1,21 @@
+{
+  "run_id": "20261206T115456Z_0ef11a1",
+  "A_max": 39.32015528613976,
+  "A_max_method": {
+    "A_max": 39.32015528613976,
+    "method": "streamed 2-pass over float16 snapshots: max, then 40000 log-spaced bins from 1e-8 to max; 99.5th percentile of values > 0 taken at the upper edge of the bin containing it",
+    "n_nonzero_values": 361196099,
+    "max_value": 69.6875,
+    "values_below_1e-8": 0,
+    "bin_relative_width": 0.0005667781007083761
+  },
+  "ref": 0.009035871873339619,
+  "selected_keys": {
+    "S": "A-SB_c1-chem_eq-stage22_solid_lt-T3000",
+    "V": "A-VA_c0-chem_eq-not_applicable-T3000"
+  },
+  "habitat_voxels": {
+    "A-SB_c1-chem_eq-stage22_solid_lt-T3000": 336275,
+    "A-VA_c0-chem_eq-not_applicable-T3000": 126204
+  }
+}

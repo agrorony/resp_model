@@ -1,0 +1,52 @@
+{
+  "run_id": "20261206T115456Z_0ef11a1",
+  "gates": {
+    "A-SB_c1-chem_eq-stage22_solid_lt-T3000": {
+      "G1_driver_vs_run_structure_max_rel": 0.0,
+      "G1_pass": true,
+      "G2_vs_stored_rfix_max_rel": 2.0886832988110593e-15,
+      "G2_pass": true,
+      "G3_float64_sums_vs_R_max_rel": 4.1703029785873227e-16,
+      "G3_sums_pass": true,
+      "G3_float16_field_mean_vs_curve_max_rel": 0.0002587528565983649,
+      "G3_f16_pass": true,
+      "G4_mass_balance_rel": 1.4917605153197795e-15,
+      "G4_pass": true,
+      "activity_outside_habitat_max_abs": 0.0,
+      "outside_habitat_exactly_zero": true,
+      "float16_max_value": 69.67446501672083,
+      "float16_finite": true,
+      "seconds_driver_run": 14.86290454864502,
+      "seconds_run_structure": 12.397461175918579,
+      "all_pass": true
+    },
+    "A-VA_c0-chem_eq-not_applicable-T3000": {
+      "G1_driver_vs_run_structure_max_rel": 0.0,
+      "G1_pass": true,
+      "G2_vs_stored_rfix_max_rel": 4.028043612515825e-15,
+      "G2_pass": true,
+      "G3_float64_sums_vs_R_max_rel": 4.0260222694496735e-16,
+      "G3_sums_pass": true,
+      "G3_float16_field_mean_vs_curve_max_rel": 2.2913997066283757e-05,
+      "G3_f16_pass": true,
+      "G4_mass_balance_rel": 3.3903648075449537e-15,
+      "G4_pass": true,
+      "activity_outside_habitat_max_abs": 0.0,
+      "outside_habitat_exactly_zero": true,
+      "float16_max_value": 67.78970329545962,
+      "float16_finite": true,
+      "seconds_driver_run": 20.937182188034058,
+      "seconds_run_structure": 17.675833225250244,
+      "all_pass": true
+    }
+  },
+  "A_max": {
+    "A_max": 39.32015528613976,
+    "method": "streamed 2-pass over float16 snapshots: max, then 40000 log-spaced bins from 1e-8 to max; 99.5th percentile of values > 0 taken at the upper edge of the bin containing it",
+    "n_nonzero_values": 361196099,
+    "max_value": 69.6875,
+    "values_below_1e-8": 0,
+    "bin_relative_width": 0.0005667781007083761
+  },
+  "all_pass": true
+}

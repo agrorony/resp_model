@@ -4,3 +4,6 @@ results/stage22_scan_structure/structures/
 results/stage22_scan_structure/job_configs/
 results/stage23/structures/
 results/stage23/job_configs/
+
+results/video_sim/*/snapshots/
+results/video_sim/**/*.mp4
