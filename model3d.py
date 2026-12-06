@@ -321,7 +321,7 @@ STAT_NAMES = ["R", "B", "growth_R", "maint_R", "fuel", "diff_wet", "diff_dry",
 
 def simulate3d(F, bio, T, dt, dx, xp, solver="cg", exchange="twoway", z_diffusion=True,
                iterations=90, relaxation=0.85, jacobi_tol=None, cg_rtol=1e-9,
-               *, legacy_growth_resp=False):
+               *, legacy_growth_resp=False, on_step=None):
     """F: dict of fields (xp arrays, shape (nx, ny, nz)):
          D        per-voxel diffusivity (pore + matrix, already scaled)
          K        habitat capacity (0 = not habitat)
@@ -353,6 +353,8 @@ def simulate3d(F, bio, T, dt, dx, xp, solver="cg", exchange="twoway", z_diffusio
         if fast:
             growth, uptake, dB = _gpu_kernels()["growth"](S, B, K, r_max, Ks, Y, m0, m_s)
             growth_resp = (1.0 - Y) * (growth if legacy_growth_resp else uptake)
+            if on_step is not None:
+                on_step(t, growth_resp, B)
             gR = growth_resp.sum()
             mR = m0 * B.sum()
             omsum = OM_a.sum()
@@ -378,6 +380,8 @@ def simulate3d(F, bio, T, dt, dx, xp, solver="cg", exchange="twoway", z_diffusio
         growth = r_max * f_S * B * logistic
         uptake = growth / Y
         growth_resp = (1.0 - Y) * (growth if legacy_growth_resp else uptake)
+        if on_step is not None:
+            on_step(t, growth_resp, B)
         gR = growth_resp.sum()
         mR = (m0 * B).sum()
         dB = growth - m0 * B - m_s * (1.0 - f_S) * B
