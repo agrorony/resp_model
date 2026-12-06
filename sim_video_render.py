@@ -145,7 +145,7 @@ class CubeScene:
         lo_a = OPACITY_FLOOR * run.A_max
         otf.AddPoint(0.0, 0.0)
         otf.AddPoint(lo_a, 0.0)
-        for a_ in np.geomspace(lo_a * (1 + 1e-6), run.A_max, 400):
+        for a_ in np.geomspace(lo_a + run.A_max / 20000.0, run.A_max, 400):
             otf.AddPoint(float(a_), float(opacity_sqrt(a_, run.A_max)))
         otf.ClampingOn()
         ctf = vtk.vtkColorTransferFunction()
