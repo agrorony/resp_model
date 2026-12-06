@@ -40,7 +40,10 @@ SIM_T0, SIM_T1, SIM_DAYS = 17.0, 53.0, 15.0
 ORBIT_T0, ORBIT_T1, AZ0, AZ1, ELEV = 4.0, 53.0, 45.0, 135.0, 25.0
 PORE_SIGMA = 0.7
 PORE_OPACITY = 0.18
-OPACITY_FLOOR, OPACITY_MAX = 0.03, 0.85
+PORE_OPACITY_SIM = 0.08
+PORE_FADE = (16.5, 17.5)
+OPACITY_FLOOR, OPACITY_MAX = 0.005, 0.85
+OLD_OPACITY_FLOOR = 0.03
 UNIT_DIST_VOX = 12.0          # VTK scalar-opacity unit distance, in voxels (same for both soils and every frame)
 PARALLEL_SCALE_MM = 1.33
 CHIP_ALPHAS = (0.12, 0.3, 0.5, 0.7, 0.95)
@@ -56,6 +59,25 @@ def hex_rgb(h):
 
 def clip01(x):
     return float(min(1.0, max(0.0, x)))
+
+
+def opacity_sqrt(a, a_max):
+    """Display transfer function: 0.85*sqrt(a/A_max), 0 below 0.005*A_max, clipped above A_max."""
+    r = np.clip(np.asarray(a, dtype=np.float64) / a_max, 0.0, 1.0)
+    return np.where(r < OPACITY_FLOOR, 0.0, OPACITY_MAX * np.sqrt(r))
+
+
+def opacity_linear_old(a, a_max):
+    """Previous (QA round 1) transfer function, used only for the before/after comparison."""
+    r = np.clip(np.asarray(a, dtype=np.float64) / a_max, 0.0, 1.0)
+    return np.clip(OPACITY_MAX * (r - OLD_OPACITY_FLOOR) / (1.0 - OLD_OPACITY_FLOOR), 0.0, None)
+
+
+def pore_opacity(t, mode):
+    if mode != "sim":
+        return PORE_OPACITY
+    f = clip01((t - PORE_FADE[0]) / (PORE_FADE[1] - PORE_FADE[0]))
+    return PORE_OPACITY + (PORE_OPACITY_SIM - PORE_OPACITY) * f
 
 
 # --------------------------------------------------------------------------- data
@@ -120,9 +142,11 @@ class CubeScene:
         self.vol = self.pl.add_volume(self.vgrid, scalars="a", clim=[0.0, run.A_max], opacity="linear",
                                       show_scalar_bar=False, shade=False)
         otf = vtk.vtkPiecewiseFunction()
+        lo_a = OPACITY_FLOOR * run.A_max
         otf.AddPoint(0.0, 0.0)
-        otf.AddPoint(OPACITY_FLOOR * run.A_max, 0.0)
-        otf.AddPoint(run.A_max, OPACITY_MAX)
+        otf.AddPoint(lo_a, 0.0)
+        for a_ in np.geomspace(lo_a * (1 + 1e-6), run.A_max, 400):
+            otf.AddPoint(float(a_), float(opacity_sqrt(a_, run.A_max)))
         otf.ClampingOn()
         ctf = vtk.vtkColorTransferFunction()
         rgb = [c / 255.0 for c in hex_rgb(C["act"])]
@@ -167,9 +191,10 @@ class CubeScene:
         cam.up = (0, 0, 1)
         self.pl.reset_camera_clipping_range()
 
-    def render(self, az_deg, s=None):
+    def render(self, az_deg, s=None, pore_op=PORE_OPACITY):
         """RGBA image (h, w, 4); s=None -> pore space only."""
         self.set_view(az_deg)
+        self.pore_actor.GetProperty().SetOpacity(pore_op)
         if s is None:
             self.vol.SetVisibility(False)
         else:
@@ -222,7 +247,7 @@ class ZoomScene:
             sub = g.extract_cells(np.nonzero(g.cell_data["phase"] == code)[0])
             if sub.n_cells:
                 self.pl.add_mesh(sub, color=col, show_edges=True, edge_color=C["edge"], line_width=0.8,
-                                 specular=0.0, show_scalar_bar=False)
+                                 specular=0.0, ambient=0.75, diffuse=0.3, show_scalar_bar=False)
         self.pl.camera.parallel_projection = True
         self.pl.camera.parallel_scale = 8.4
         c = np.array([b / 2] * 3)
@@ -322,10 +347,10 @@ class Renderer:
         self.cache = {}
 
     # -- cubes
-    def cube_layer(self, az, s, alpha=1.0):
+    def cube_layer(self, az, s, alpha=1.0, pore_op=PORE_OPACITY):
         layer = Image.new("RGBA", (W, H), (255, 255, 255, 0))
         for soil in "SV":
-            img = Image.fromarray(self.cubes[soil].render(az, s), "RGBA")
+            img = Image.fromarray(self.cubes[soil].render(az, s, pore_op), "RGBA")
             if alpha < 1.0:
                 a = np.asarray(img).copy()
                 a[..., 3] = (a[..., 3] * alpha).astype(np.uint8)
@@ -400,7 +425,8 @@ class Renderer:
         x += f.getlength("low") + 10
         r, g, b = hex_rgb(C["act"])
         for a in CHIP_ALPHAS:
-            d.rectangle([x, y - 13, x + 30, y + 13], fill=(r, g, b, int(round(a * 255))))
+            blend = tuple(int(round(a * c + (1.0 - a) * 255)) for c in (r, g, b))
+            d.rectangle([x, y - 13, x + 30, y + 13], fill=blend + (255,))
             x += 32
         x += 6
         d.text((x, y), "high", font=f, fill=C["text2"], anchor="lm")
@@ -459,7 +485,7 @@ class Renderer:
         az = self.az_of(t)
         if mode == "structure":
             fade = clip01(t - 4.0)
-            img.alpha_composite(self.cube_layer(az, None, fade))
+            img.alpha_composite(self.cube_layer(az, None, fade, pore_opacity(t, mode)))
             d = ImageDraw.Draw(img)
             self.soil_labels(d)
             self.caption(d, "Pore space of a 1.5 mm µCT crop of each soil", "15 µm voxels, 100 × 100 × 100", cy=1052)
@@ -467,7 +493,7 @@ class Renderer:
         else:
             day = SIM_DAYS * clip01((t - SIM_T0) / (SIM_T1 - SIM_T0))
             s = 52.0 * day
-            img.alpha_composite(self.cube_layer(az, s, 1.0))
+            img.alpha_composite(self.cube_layer(az, s, 1.0, pore_opacity(t, mode)))
             d = ImageDraw.Draw(img)
             self.soil_labels(d)
             self.legend_sim(img)
@@ -569,14 +595,40 @@ class Renderer:
 STILL_TIMES = (2.0, 8.0, 14.5, 22.76, 35.48, 58.0)
 
 
-def render_params():
-    return {"size": [W, H], "fps": FPS, "duration_s": DUR, "frames": N_FRAMES, "pore_sigma_vox": PORE_SIGMA,
+def render_params(a_max=None):
+    prm = {"size": [W, H], "fps": FPS, "duration_s": DUR, "frames": N_FRAMES, "pore_sigma_vox": PORE_SIGMA,
             "pore_opacity": PORE_OPACITY, "pore_color": C["pore"], "activity_color": C["act"],
-            "opacity_floor_frac_of_Amax": OPACITY_FLOOR, "opacity_max": OPACITY_MAX,
+            "activity_opacity_transfer": {
+                "kind": "square-root (display choice, same for both soils and every frame)",
+                "formula": "opacity = 0.85 * sqrt(a / A_max); opacity = 0 for a < 0.005 * A_max; a clipped at A_max",
+                "floor_frac_of_Amax": OPACITY_FLOOR, "opacity_max": OPACITY_MAX, "single_colour": C["act"],
+                "A_max": None, "previous": "linear, floor 0.03*A_max, 0.85 at A_max (QA round 1)"},
+            "pore_opacity_structure": PORE_OPACITY, "pore_opacity_simulation": PORE_OPACITY_SIM,
+            "pore_opacity_fade_s": list(PORE_FADE), "zoom_lighting": {"ambient": 0.75, "diffuse": 0.3, "specular": 0.0},
+            "legend_chip_alphas_over_white": list(CHIP_ALPHAS),
             "volume_unit_distance_vox": UNIT_DIST_VOX, "parallel_scale_mm": PARALLEL_SCALE_MM,
             "orbit_s": [ORBIT_T0, ORBIT_T1], "azimuth_deg": [AZ0, AZ1], "elevation_deg": ELEV,
             "sim_s": [SIM_T0, SIM_T1], "sim_days": SIM_DAYS, "viewports": VP,
             "pyvista": pv.__version__, "vtk": vtk.vtkVersion.GetVTKVersion()}
+    prm["activity_opacity_transfer"]["A_max"] = a_max
+    return prm
+
+
+def opacity_share(run, days=(2.4, 7.7), thresh=0.05):
+    """Share of each cube's total activity that sits in voxels whose transfer-function opacity is < thresh."""
+    out = {"threshold_opacity": thresh, "A_max": run.A_max, "steps_per_day": 52.0, "soils": {}}
+    for soil in "SV":
+        out["soils"][SOIL_NAME[soil]] = {}
+        for d in days:
+            a = run.field(soil, 52.0 * d).astype(np.float64)
+            tot = float(a.sum())
+            row = {"total_activity": tot}
+            for name, fn in (("before_linear_floor0.03", opacity_linear_old), ("after_sqrt_floor0.005", opacity_sqrt)):
+                lo = fn(a, run.A_max) < thresh
+                row[name] = float(a[lo].sum() / tot)
+                row[name + "_habitat_voxel_share_below"] = float(lo[a > 0].mean())
+            out["soils"][SOIL_NAME[soil]][f"day_{d}"] = row
+    return out
 
 
 def main():
@@ -590,7 +642,8 @@ def main():
         qa = base / "qa"
         qa.mkdir(exist_ok=True)
         rr = Renderer(run)
-        (qa / "render_params.json").write_text(json.dumps(render_params(), indent=2))
+        (qa / "render_params.json").write_text(json.dumps(render_params(run.A_max), indent=2))
+        (qa / "opacity_share.json").write_text(json.dumps(opacity_share(run), indent=2))
         imgs = []
         for t in STILL_TIMES:
             t0 = time.time()
