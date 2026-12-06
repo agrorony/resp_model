@@ -432,7 +432,8 @@ class Renderer:
         d.text((x, y), "high", font=f, fill=C["text2"], anchor="lm")
         x += f.getlength("high") + 40
         r, g, b = hex_rgb(C["pore"])
-        d.rectangle([x, y - 13, x + 30, y + 13], fill=(r, g, b, int(round(0.45 * 255))))
+        blend = tuple(int(round(0.45 * c + 0.55 * 255)) for c in (r, g, b))
+        d.rectangle([x, y - 13, x + 30, y + 13], fill=blend + (255,))
         x += 30 + 10
         d.text((x, y), "Pore space (µCT)", font=f, fill=C["text"], anchor="lm")
         self._legend_right = x + f.getlength("Pore space (µCT)")
@@ -631,6 +632,72 @@ def opacity_share(run, days=(2.4, 7.7), thresh=0.05):
     return out
 
 
+def sha256_file(p):
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def full(run):
+    import platform
+    import subprocess
+    import sys
+    import imageio_ffmpeg
+    base = PREP.VIDEO / run.rid
+    mp4 = base / "soil_respiration_sim.mp4"
+    prev = base / "soil_respiration_sim_preview_540x675.mp4"
+    thumb = base / "thumbnail_t22.76s.png"
+    if mp4.exists():
+        raise SystemExit(f"{mp4} exists: refusing to overwrite")
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    rr = Renderer(run)
+    t0 = time.time()
+    proc = subprocess.Popen([ff, "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
+                             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+                             "-r", str(FPS), "-movflags", "+faststart", str(mp4)], stdin=subprocess.PIPE)
+    for i in range(N_FRAMES):
+        im = rr.frame(i / FPS)
+        assert im.size == (W, H) and im.mode == "RGB"
+        proc.stdin.write(im.tobytes())
+        if i % 60 == 0:
+            print(f"frame {i}/{N_FRAMES}  {time.time() - t0:.0f}s", flush=True)
+    proc.stdin.close()
+    if proc.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    t_render = time.time() - t0
+    subprocess.check_call([ff, "-y", "-i", str(mp4), "-an", "-vf", "scale=540:675:flags=lanczos", "-c:v", "libx264",
+                           "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(prev)])
+    rr.frame(22.76).save(thumb)
+    nfr, secs = imageio_ffmpeg.count_frames_and_secs(str(mp4))
+    npr, spr = imageio_ffmpeg.count_frames_and_secs(str(prev))
+    ver = {"frames": nfr, "seconds": secs, "preview_frames": npr, "preview_seconds": spr}
+    assert nfr == N_FRAMES and abs(secs - DUR) < 1e-3, ver
+    man = json.loads((base / "manifest.json").read_text())
+    prov = json.loads((base / "input_provenance.json").read_text())
+    import cupy, scipy, matplotlib as mpl, PIL
+    man.update({
+        "video": {"file": mp4.name, "sha256": sha256_file(mp4), "bytes": mp4.stat().st_size, "size": [W, H], "fps": FPS,
+                  "codec": "H.264 yuv420p crf18 veryfast faststart, no audio", **ver},
+        "preview": {"file": prev.name, "sha256": sha256_file(prev), "size": [540, 675]},
+        "thumbnail": {"file": thumb.name, "t_s": 22.76, "sha256": sha256_file(thumb)},
+        "inputs": prov["files"],
+        "input_provenance_file": "input_provenance.json",
+        "render_params_file": "qa/render_params.json",
+        "work_clone_path": str(Path.cwd()),
+        "render_seconds": t_render,
+        "software": {"python": sys.version.split()[0], "platform": platform.platform(), "numpy": np.__version__,
+                     "scipy": scipy.__version__, "matplotlib": mpl.__version__, "pillow": PIL.__version__,
+                     "pyvista": pv.__version__, "vtk": vtk.vtkVersion.GetVTKVersion(), "cupy": cupy.__version__,
+                     "ffmpeg": subprocess.run([ff, "-version"], capture_output=True, text=True).stdout.splitlines()[0],
+                     "gpu": cupy.cuda.runtime.getDeviceProperties(0)["name"].decode()},
+    })
+    (base / "manifest.json").write_text(json.dumps(man, indent=2))
+    print(json.dumps({k: man[k] for k in ("video", "preview", "render_seconds")}, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stills", action="store_true")
@@ -656,7 +723,7 @@ def main():
             sheet.paste(im.resize((W // 2, H // 2), Image.LANCZOS), ((i % 3) * W // 2, (i // 3) * H // 2))
         sheet.save(qa / "contact_sheet.png")
     if args.full:
-        raise SystemExit("full render not enabled before approval")
+        full(run)
 
 
 if __name__ == "__main__":
