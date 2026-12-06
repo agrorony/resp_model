@@ -1,0 +1,26 @@
+{
+  "A_wall": 31.82671517530051,
+  "percentile": 99.5,
+  "n_nonzero_values": 224179021,
+  "max_vertex_value": 63.91145706176758,
+  "histogram_bins": 2000000,
+  "histogram_upper": 69.6875,
+  "method": "streamed histogram over all stored steps (0..780) of both soils; vertex value = mean poster-unit activity of habitat voxels within 2 voxels; nonzero values only",
+  "seconds": 13.975562810897827,
+  "vertex_maps": {
+    "Sand": {
+      "n_vertices": 177804,
+      "n_habitat_voxels": 336275,
+      "vertices_without_habitat_neighbour": 0,
+      "mean_neighbours_per_vertex": 14.411672592163086,
+      "nnz": 2562453
+    },
+    "Vertisol": {
+      "n_vertices": 109237,
+      "n_habitat_voxels": 126204,
+      "vertices_without_habitat_neighbour": 0,
+      "mean_neighbours_per_vertex": 13.797229766845703,
+      "nnz": 1507168
+    }
+  }
+}

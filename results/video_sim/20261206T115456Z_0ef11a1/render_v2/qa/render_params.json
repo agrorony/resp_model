@@ -1,0 +1,79 @@
+{
+  "size": [
+    1080,
+    1350
+  ],
+  "fps": 30,
+  "duration_s": 60.0,
+  "frames": 1800,
+  "pore_sigma_vox": 0.7,
+  "pore_color": "#7FA3C0",
+  "zoom_lighting": {
+    "ambient": 0.75,
+    "diffuse": 0.3,
+    "specular": 0.0
+  },
+  "parallel_scale_mm": 1.33,
+  "orbit_s": [
+    4.0,
+    53.0
+  ],
+  "azimuth_deg": [
+    45.0,
+    135.0
+  ],
+  "elevation_deg": 25.0,
+  "sim_s": [
+    17.0,
+    53.0
+  ],
+  "sim_days": 15.0,
+  "viewports": {
+    "S": [
+      20,
+      130,
+      520,
+      590
+    ],
+    "V": [
+      540,
+      130,
+      520,
+      590
+    ]
+  },
+  "pyvista": "0.49.3",
+  "vtk": "9.7.2",
+  "version": "v2 (pore surface coloured by activity; no activity volume)",
+  "pore_color_inactive": "#7FA3C0",
+  "pore_color_wall": "#2E9E5B",
+  "pore_opacity": 0.4,
+  "pore_opacity_note": "one value for both soils and both segments; no fade",
+  "pore_lighting": {
+    "ambient": 0.35,
+    "diffuse": 0.7,
+    "specular": 0.0,
+    "depth_peeling": true
+  },
+  "vertex_activity": {
+    "neighbour_radius_vox": 2.0,
+    "habitat": "K > 0 (stored habitat voxels)",
+    "value": "mean poster-unit activity of habitat voxels within radius, interpolated linearly between steps"
+  },
+  "colour": "blend #7FA3C0 -> #2E9E5B with t = sqrt(min(value / A_wall, 1))",
+  "A_wall": 31.82671517530051,
+  "legend": {
+    "title": "Pore walls coloured by microbial activity",
+    "chips_t": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "labels": [
+      "inactive",
+      "high"
+    ]
+  }
+}
