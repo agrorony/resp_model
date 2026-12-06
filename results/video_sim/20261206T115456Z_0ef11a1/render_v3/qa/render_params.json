@@ -1,0 +1,82 @@
+{
+  "size": [
+    1080,
+    1350
+  ],
+  "fps": 30,
+  "duration_s": 60.0,
+  "frames": 1800,
+  "pore_sigma_vox": 0.7,
+  "pore_color": "#7FA3C0",
+  "zoom_lighting": {
+    "ambient": 0.75,
+    "diffuse": 0.3,
+    "specular": 0.0
+  },
+  "parallel_scale_mm": 1.33,
+  "orbit_s": [
+    4.0,
+    53.0
+  ],
+  "azimuth_deg": [
+    45.0,
+    135.0
+  ],
+  "elevation_deg": 25.0,
+  "sim_s": [
+    17.0,
+    53.0
+  ],
+  "sim_days": 15.0,
+  "viewports": {
+    "S": [
+      20,
+      130,
+      520,
+      590
+    ],
+    "V": [
+      540,
+      130,
+      520,
+      590
+    ]
+  },
+  "pyvista": "0.49.3",
+  "vtk": "9.7.2",
+  "version": "v3 (fixed lit pore surface + activity hotspot spheres)",
+  "pore_colour": "#7FA3C0",
+  "pore_opacity": 0.35,
+  "pore_opacity_note": "one value for both soils and all segments; never coloured by activity",
+  "pore_lighting": {
+    "ambient": 0.35,
+    "diffuse": 0.7,
+    "specular": 0.0,
+    "depth_peeling": true
+  },
+  "spheres": {
+    "colour": "#2E9E5B",
+    "opacity": 0.9,
+    "lighting": {
+      "ambient": 0.3,
+      "diffuse": 0.7,
+      "specular": 0.2
+    },
+    "radius_vox_at_A_c_max": 6.0,
+    "radius_rule": "6 voxels * sqrt(min(A_c / A_c_max, 1)); area proportional to activity",
+    "hidden_below_frac": 0.01,
+    "full_opacity_from_frac": 0.03,
+    "A_c_max": 71749.10062585426,
+    "position": "cluster habitat centroid snapped to the nearest habitat voxel of that cluster",
+    "shown_in": "simulation segment only (17-53 s and the take-home freeze)"
+  },
+  "legend": {
+    "title": "Microbial activity hotspots (size = activity)",
+    "sphere_relative_activity": [
+      0.1,
+      0.4,
+      1.0
+    ],
+    "pore_chip": "#7FA3C0 blended at the pore opacity over white"
+  }
+}

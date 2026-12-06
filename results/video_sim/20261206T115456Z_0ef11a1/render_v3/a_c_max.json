@@ -1,0 +1,8 @@
+{
+  "A_c_max": 71749.10062585426,
+  "percentile": 99.5,
+  "n_nonzero_values": 169477,
+  "max_cluster_value": 162303.125,
+  "method": "streamed histogram over all stored steps (0..780) of both soils; cluster activity = sum of the cluster's voxel activities (poster units); nonzero values only",
+  "seconds": 7.275408744812012
+}

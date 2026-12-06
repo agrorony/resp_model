@@ -1,0 +1,91 @@
+{
+  "A_c_max": 71749.10062585426,
+  "A_c_max_details": {
+    "A_c_max": 71749.10062585426,
+    "percentile": 99.5,
+    "n_nonzero_values": 169477,
+    "max_cluster_value": 162303.125,
+    "method": "streamed histogram over all stored steps (0..780) of both soils; cluster activity = sum of the cluster's voxel activities (poster units); nonzero values only",
+    "seconds": 7.275408744812012
+  },
+  "soils": {
+    "Sand": {
+      "n_habitat_voxels": 336275,
+      "n_markers": 128,
+      "extra_markers_for_markerless_components": 40,
+      "n_watershed_regions": 168,
+      "n_regions_merged_by_face": 0,
+      "n_small_pieces_reassigned_by_distance": 50,
+      "n_clusters": 118,
+      "median_cluster_size_vox": 1603.0,
+      "mean_cluster_size_vox": 2849.7881355932204,
+      "min_cluster_size_vox": 202,
+      "max_cluster_size_vox": 40300,
+      "size_percentiles_5_25_50_75_95": [
+        298.75,
+        730.75,
+        1603.0,
+        2871.75,
+        8695.699999999997
+      ],
+      "moved": {
+        "n_pieces": 50,
+        "n_moved_voxels": 1187,
+        "share_of_habitat_voxels": 0.0035298490818526504,
+        "max_piece_gap_vox": 19.849433241279208,
+        "max_piece_gap_um": 298.42346559705874,
+        "max_voxel_distance_vox": 25.019992006393608,
+        "max_voxel_distance_um": 376.1594919612678,
+        "distance_definition": "gap = closest approach (min over the piece's voxels) to any large-cluster voxel; max_voxel_distance = farthest voxel of the piece from any large-cluster voxel"
+      },
+      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; every remaining piece < 200 voxels (incl. isolated components) joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels). Nothing is dropped."
+    },
+    "Vertisol": {
+      "n_habitat_voxels": 126204,
+      "n_markers": 166,
+      "extra_markers_for_markerless_components": 208,
+      "n_watershed_regions": 374,
+      "n_regions_merged_by_face": 10,
+      "n_small_pieces_reassigned_by_distance": 265,
+      "n_clusters": 99,
+      "median_cluster_size_vox": 732.0,
+      "mean_cluster_size_vox": 1274.7878787878788,
+      "min_cluster_size_vox": 204,
+      "max_cluster_size_vox": 24731,
+      "size_percentiles_5_25_50_75_95": [
+        244.3,
+        455.0,
+        732.0,
+        1172.0,
+        3390.2999999999997
+      ],
+      "moved": {
+        "n_pieces": 265,
+        "n_moved_voxels": 8576,
+        "share_of_habitat_voxels": 0.06795347215619156,
+        "max_piece_gap_vox": 19.44222209522358,
+        "max_piece_gap_um": 291.63622831944593,
+        "max_voxel_distance_vox": 20.904544960366874,
+        "max_voxel_distance_um": 313.57128918270223,
+        "distance_definition": "gap = closest approach (min over the piece's voxels) to any large-cluster voxel; max_voxel_distance = farthest voxel of the piece from any large-cluster voxel"
+      },
+      "rule": "watershed on -EDT(pore), mask = habitat (K>0), connectivity 1; markers = peak_local_max(min_distance=8); regions < 200 voxels merged (smallest first) into the face-neighbour sharing the most faces; every remaining piece < 200 voxels (incl. isolated components) joins the nearest large cluster (EDT with return_indices, most common nearest label among its voxels). Nothing is dropped."
+    }
+  },
+  "checks": {
+    "Sand": {
+      "max_rel_cluster_sum_vs_plotted_curve": 0.00024321916125643475,
+      "pass": true,
+      "max_step_share_of_activity_in_moved_pieces": 0.00968825946011015,
+      "step_of_that_max": 43,
+      "mean_share_over_steps": 0.0077292360449007355
+    },
+    "Vertisol": {
+      "max_rel_cluster_sum_vs_plotted_curve": 1.2060839617616913e-05,
+      "pass": true,
+      "max_step_share_of_activity_in_moved_pieces": 0.2235583097231502,
+      "step_of_that_max": 780,
+      "mean_share_over_steps": 0.1906034043675724
+    }
+  }
+}
