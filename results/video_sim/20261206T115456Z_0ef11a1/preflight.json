@@ -1,0 +1,43 @@
+{
+  "run_id": "20261206T115456Z_0ef11a1",
+  "git_hash": "0ef11a1fd99fc70c21171db9efada6bde11997b2",
+  "branch": "agents/sim-video",
+  "repo_path": "C:\\Users\\rony.schwartz\\resp_model_video",
+  "config_sha256_lf": {
+    "configs/biology.yaml": "c76d9869dc5847f830ac3caadcce4c68986a9180875f3333504c2482a4b0bf5f",
+    "configs/mapping.yaml": "1c8ac6ecd7350a7580c4d0bfca40030999ce8ad201bab4c485c2601155e9ddfd"
+  },
+  "config_sha256_lf_main": {
+    "configs/biology.yaml": "c76d9869dc5847f830ac3caadcce4c68986a9180875f3333504c2482a4b0bf5f",
+    "configs/mapping.yaml": "1c8ac6ecd7350a7580c4d0bfca40030999ce8ad201bab4c485c2601155e9ddfd"
+  },
+  "pr_merges_in_history": [
+    "dc59265 Merge pull request #12 from agrorony/agents/stage24-matrix-sensitivity",
+    "8b0e83f Merge pull request #11 from agrorony/agents/fix-growth-respiration"
+  ],
+  "gpu": "NVIDIA RTX A6000",
+  "structure_check": {
+    "A-SB_c1-chem_eq-stage22_solid_lt-T3000": {
+      "n_habitat_voxels": 336275,
+      "n_habitat_voxels_rfix": 336275,
+      "matrix_voxels": 82111,
+      "matrix_voxels_rfix": 82111,
+      "S_w": 0.28302094238334935,
+      "S_w_rfix": 0.28302094238334935,
+      "vox_um": 15.034357,
+      "n": 100,
+      "pass": true
+    },
+    "A-VA_c0-chem_eq-not_applicable-T3000": {
+      "n_habitat_voxels": 126204,
+      "n_habitat_voxels_rfix": 126204,
+      "matrix_voxels": 862345,
+      "matrix_voxels_rfix": 862345,
+      "S_w": 0.9248160688038731,
+      "S_w_rfix": 0.9248160688038731,
+      "vox_um": 15.000149,
+      "n": 100,
+      "pass": true
+    }
+  }
+}

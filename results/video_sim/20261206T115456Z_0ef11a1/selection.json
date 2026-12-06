@@ -1,0 +1,141 @@
+{
+  "ref": 0.009035871873339619,
+  "soils": {
+    "S": {
+      "mean_peak": 1.8740209877564327,
+      "mean_peak_day": 2.4230769230769234,
+      "mean_end": 1.0807138423846951,
+      "crops": {
+        "SA_c0": {
+          "key": "A-SA_c0-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.09223079786299206,
+          "peak": 1.9513046512799812,
+          "peak_day": 2.4230769230769234,
+          "end": 1.1591029254657113
+        },
+        "SA_c1": {
+          "key": "A-SA_c1-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.14747521405007746,
+          "peak": 1.964324255955823,
+          "peak_day": 2.4038461538461537,
+          "end": 1.2076226077002203
+        },
+        "SA_c2": {
+          "key": "A-SA_c2-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.030775615202074235,
+          "peak": 1.9197385316978235,
+          "peak_day": 2.4230769230769234,
+          "end": 1.097817904143477
+        },
+        "SA_c3": {
+          "key": "A-SA_c3-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.02570442297564542,
+          "peak": 1.8567060896611565,
+          "peak_day": 2.4230769230769234,
+          "end": 1.106831096730121
+        },
+        "SB_c0": {
+          "key": "A-SB_c0-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.18586054962370108,
+          "peak": 1.675862897378602,
+          "peak_day": 2.4423076923076925,
+          "end": 0.9183651178060316
+        },
+        "SB_c1": {
+          "key": "A-SB_c1-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.012553199925758766,
+          "peak": 1.8490891133851473,
+          "peak_day": 2.4230769230769234,
+          "end": 1.0777536518052941
+        },
+        "SB_c2": {
+          "key": "A-SB_c2-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.019525190000628134,
+          "peak": 1.8347159417776904,
+          "peak_day": 2.4423076923076925,
+          "end": 1.078713518690505
+        },
+        "SB_c3": {
+          "key": "A-SB_c3-chem_eq-stage22_solid_lt-T3000",
+          "rmse_to_soil_mean": 0.09878975325821256,
+          "peak": 1.9420654922143514,
+          "peak_day": 2.4423076923076925,
+          "end": 0.9995039167362006
+        }
+      },
+      "selected": "SB_c1",
+      "selected_key": "A-SB_c1-chem_eq-stage22_solid_lt-T3000"
+    },
+    "V": {
+      "mean_peak": 0.8152287246671668,
+      "mean_peak_day": 7.653846153846154,
+      "mean_end": 0.7089351231209404,
+      "crops": {
+        "VA_c0": {
+          "key": "A-VA_c0-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.007496230959886878,
+          "peak": 0.8139310802799004,
+          "peak_day": 8.057692307692308,
+          "end": 0.7224836788938486
+        },
+        "VA_c1": {
+          "key": "A-VA_c1-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.019850485987420823,
+          "peak": 0.8398330026676666,
+          "peak_day": 7.230769230769231,
+          "end": 0.7073073228761212
+        },
+        "VA_c2": {
+          "key": "A-VA_c2-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.12437438866949677,
+          "peak": 0.6668816468047217,
+          "peak_day": 8.0,
+          "end": 0.5905130968643958
+        },
+        "VA_c3": {
+          "key": "A-VA_c3-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.0822185719588289,
+          "peak": 0.9060089676720292,
+          "peak_day": 8.192307692307692,
+          "end": 0.8079436500512608
+        },
+        "VB_c0": {
+          "key": "A-VB_c0-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.022179190804936206,
+          "peak": 0.841974871070438,
+          "peak_day": 7.230769230769231,
+          "end": 0.7117503794653062
+        },
+        "VB_c1": {
+          "key": "A-VB_c1-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.055719029389825855,
+          "peak": 0.7588646028533732,
+          "peak_day": 7.134615384615385,
+          "end": 0.6388714007347811
+        },
+        "VB_c2": {
+          "key": "A-VB_c2-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.046889562666386775,
+          "peak": 0.8681992838471242,
+          "peak_day": 7.8269230769230775,
+          "end": 0.7661532235506694
+        },
+        "VB_c3": {
+          "key": "A-VB_c3-chem_eq-not_applicable-T3000",
+          "rmse_to_soil_mean": 0.01404896044629198,
+          "peak": 0.8316390837414405,
+          "peak_day": 7.673076923076924,
+          "end": 0.726458232531141
+        }
+      },
+      "selected": "VA_c0",
+      "selected_key": "A-VA_c0-chem_eq-not_applicable-T3000"
+    }
+  },
+  "n_steps": 780,
+  "selected_keys": {
+    "S": "A-SB_c1-chem_eq-stage22_solid_lt-T3000",
+    "V": "A-VA_c0-chem_eq-not_applicable-T3000"
+  },
+  "run_id": "20261206T115456Z_0ef11a1"
+}
