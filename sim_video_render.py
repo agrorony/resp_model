@@ -145,7 +145,7 @@ class CubeScene:
         lo_a = OPACITY_FLOOR * run.A_max
         otf.AddPoint(0.0, 0.0)
         otf.AddPoint(lo_a, 0.0)
-        for a_ in np.geomspace(lo_a + run.A_max / 20000.0, run.A_max, 400):
+        for a_ in np.geomspace(lo_a + run.A_max / 8000.0, run.A_max, 120):
             otf.AddPoint(float(a_), float(opacity_sqrt(a_, run.A_max)))
         otf.ClampingOn()
         ctf = vtk.vtkColorTransferFunction()
@@ -648,7 +648,7 @@ def full(run):
     import imageio_ffmpeg
     base = PREP.VIDEO / run.rid
     mp4 = base / "soil_respiration_sim.mp4"
-    prev = base / "soil_respiration_sim_preview_540x675.mp4"
+    prev = base / "soil_respiration_sim_preview_540x676.mp4"
     thumb = base / "thumbnail_t22.76s.png"
     if mp4.exists():
         raise SystemExit(f"{mp4} exists: refusing to overwrite")
@@ -668,7 +668,20 @@ def full(run):
     if proc.wait() != 0:
         raise SystemExit("ffmpeg failed")
     t_render = time.time() - t0
-    subprocess.check_call([ff, "-y", "-i", str(mp4), "-an", "-vf", "scale=540:675:flags=lanczos", "-c:v", "libx264",
+    finish(run, rr, t_render)
+
+
+def finish(run, rr, t_render):
+    import platform
+    import subprocess
+    import sys
+    import imageio_ffmpeg
+    base = PREP.VIDEO / run.rid
+    mp4 = base / "soil_respiration_sim.mp4"
+    prev = base / "soil_respiration_sim_preview_540x676.mp4"
+    thumb = base / "thumbnail_t22.76s.png"
+    ff = imageio_ffmpeg.get_ffmpeg_exe()
+    subprocess.check_call([ff, "-y", "-i", str(mp4), "-an", "-vf", "scale=540:676:flags=lanczos", "-c:v", "libx264",
                            "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(prev)])
     rr.frame(22.76).save(thumb)
     nfr, secs = imageio_ffmpeg.count_frames_and_secs(str(mp4))
@@ -681,7 +694,7 @@ def full(run):
     man.update({
         "video": {"file": mp4.name, "sha256": sha256_file(mp4), "bytes": mp4.stat().st_size, "size": [W, H], "fps": FPS,
                   "codec": "H.264 yuv420p crf18 veryfast faststart, no audio", **ver},
-        "preview": {"file": prev.name, "sha256": sha256_file(prev), "size": [540, 675]},
+        "preview": {"file": prev.name, "sha256": sha256_file(prev), "size": [540, 676], "note": "676 not 675: yuv420p H.264 needs an even height"},
         "thumbnail": {"file": thumb.name, "t_s": 22.76, "sha256": sha256_file(thumb)},
         "inputs": prov["files"],
         "input_provenance_file": "input_provenance.json",
@@ -702,6 +715,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--full", action="store_true")
+    ap.add_argument("--finish", action="store_true", help="post-process an existing MP4 (preview, thumbnail, verification, manifest)")
+    ap.add_argument("--render-seconds", type=float, default=None)
     args = ap.parse_args()
     run = Run()
     base = PREP.VIDEO / run.rid
@@ -724,6 +739,8 @@ def main():
         sheet.save(qa / "contact_sheet.png")
     if args.full:
         full(run)
+    if args.finish:
+        finish(run, Renderer(run), args.render_seconds)
 
 
 if __name__ == "__main__":

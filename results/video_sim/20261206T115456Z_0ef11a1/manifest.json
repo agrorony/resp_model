@@ -17,5 +17,73 @@
   "habitat_voxels": {
     "A-SB_c1-chem_eq-stage22_solid_lt-T3000": 336275,
     "A-VA_c0-chem_eq-not_applicable-T3000": 126204
+  },
+  "video": {
+    "file": "soil_respiration_sim.mp4",
+    "sha256": "5029306cbadc8012eb3592f14c206e23065aa65dad8ffed28f5267f3c01ccf31",
+    "bytes": 10876383,
+    "size": [
+      1080,
+      1350
+    ],
+    "fps": 30,
+    "codec": "H.264 yuv420p crf18 veryfast faststart, no audio",
+    "frames": 1800,
+    "seconds": 60.0,
+    "preview_frames": 1800,
+    "preview_seconds": 60.0
+  },
+  "preview": {
+    "file": "soil_respiration_sim_preview_540x676.mp4",
+    "sha256": "f13873d3658fe6eba5c0127cbb0506e2fa9e46137845d2cb2876f1d441ee5c83",
+    "size": [
+      540,
+      676
+    ],
+    "note": "676 not 675: yuv420p H.264 needs an even height"
+  },
+  "thumbnail": {
+    "file": "thumbnail_t22.76s.png",
+    "t_s": 22.76,
+    "sha256": "26f22f3012c789ed0d4d069f4f12c9373303d96c2018551aef335142f467be9d"
+  },
+  "inputs": [
+    {
+      "copied_to": "results/stage23/structures/SB_c1.npz",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/structures/SB_c1.npz",
+      "sha256": "31d89035a8314b0f22a08408889fd3dacb69f95da8ca90ee8dfebabab99518bf"
+    },
+    {
+      "copied_to": "results/stage23/structures/VA_c0.npz",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/structures/VA_c0.npz",
+      "sha256": "26c7cf18e94765f4df9537b102120165a46e52f7ea0c6d98e26db2c422bcf6e4"
+    },
+    {
+      "copied_to": "results/stage23/job_configs/A-SB_c1-chem_eq-stage22_solid_lt-T3000.json",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/job_configs/A-SB_c1-chem_eq-stage22_solid_lt-T3000.json",
+      "sha256": "be74b4ca20d17d3c72c86a663ed15de00922ff852484ba4d954a4a9e6b693035"
+    },
+    {
+      "copied_to": "results/stage23/job_configs/A-VA_c0-chem_eq-not_applicable-T3000.json",
+      "source": "E:/PROJECTS/Yael_Mishael/Rony/remote_computer backup/resp_model-1.worktrees/execute-command-script/results/stage23/job_configs/A-VA_c0-chem_eq-not_applicable-T3000.json",
+      "sha256": "80a872e0ba23f72e6e0b040df547b1240b3752e0b84658e44f06347f80683bec"
+    }
+  ],
+  "input_provenance_file": "input_provenance.json",
+  "render_params_file": "qa/render_params.json",
+  "work_clone_path": "C:\\Users\\rony.schwartz\\resp_model_video",
+  "render_seconds": 248.0,
+  "software": {
+    "python": "3.12.7",
+    "platform": "Windows-2019Server-10.0.17763-SP0",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "matplotlib": "3.9.2",
+    "pillow": "10.4.0",
+    "pyvista": "0.49.3",
+    "vtk": "9.7.2",
+    "cupy": "13.6.0",
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "gpu": "NVIDIA RTX A6000"
   }
 }
